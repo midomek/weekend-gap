@@ -69,21 +69,22 @@ Responses are cached on disk (`.cache/`) so a backtest can be re-run exactly and
 ## Findings so far
 
 - **The screen price can lie.** Our first study used aggregated token candles from another source and found a strong post-weekend reversion. On Coingecko's per-pool prices, many of those "discounts" vanish: that source printed prices about 0.28% below the main pool on average, and 11 signals seen only there earned +0.98% there but −0.09% on the main pool the same days. This is why the app shows the screen gap and the executable gap side by side.
-- **On executable-pool prices the effect is small and rare.** 20 xStocks, 2,391 token-sessions, 15 Apr – 4 Dec 2026 (public-API history):
+- **On executable-pool prices the effect is small and rare.** 20 xStocks, 3,622 token-sessions, 30 Jun 2025 (xStocks launch) – 4 Dec 2026, full history with a Coingecko Analyst key:
 
-  | Rule (cost 0.6%) | Trades | Mean | Median |
-  |---|---|---|---|
-  | A: weekend, raw discount ≥ 1% | 12 | +0.47% | −0.04% |
-  | B: weekend, dividend-adjusted discount ≥ 1.5% | 8 | −0.49% | −0.45% |
+  | Rule (cost 0.6%) | Trades | Mean | Median | Early 60% | Later half 1 | Later half 2 |
+  |---|---|---|---|---|---|---|
+  | A: weekend, raw discount ≥ 1% | 17 | +0.91% | +0.55% | n 10, +1.41% | n 3, +0.41% | n 4, +0.03% |
+  | B: weekend, dividend-adjusted discount ≥ 1.5% | 12 | +0.36% | −0.33% | n 5, +1.87% | n 4, −1.36% | n 3, +0.12% |
 
-  Twelve trades in eight months cannot confirm or reject an edge. The live decision log is the real test.
+  Rule A is positive overall and in every period, but the gain shrinks over time (+1.41% → +0.41% → +0.03%) as the pools got deeper. At a 1.0% cost the later halves turn negative. Seventeen trades in seventeen months cannot confirm an edge. The live decision log is the real test.
+  With only public-API history (15 Apr – 4 Dec 2026) the same rule had 12 trades at +0.47% mean and −0.04% median. The longer history mainly adds the early, wider-gap months.
 - **Controls are negative, as expected without an edge.**
 
   | Control (cost 0.6%) | Trades | Mean |
   |---|---|---|
-  | Rule A threshold on ordinary overnight sessions | 87 | −0.37% |
-  | Rule B threshold on ordinary overnight sessions | 36 | −0.37% |
-  | Every post-weekend session, no gap condition | 496 | −0.32% |
+  | Rule A threshold on ordinary overnight sessions | 112 | −0.27% |
+  | Rule B threshold on ordinary overnight sessions | 57 | −0.05% |
+  | Every post-weekend session, no gap condition | 763 | −0.32% |
 
 ## Risks
 

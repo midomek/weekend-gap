@@ -4,7 +4,7 @@ import { get } from './cg.js';
 
 const HOUR = 3600;
 
-export async function poolHourly(pool, { days = 400 } = {}) {
+export async function poolHourly(pool, { days = 600 } = {}) {
   const out = new Map();
   let before = Math.floor(Date.now() / 1000);
   const stop = before - days * 86400;
