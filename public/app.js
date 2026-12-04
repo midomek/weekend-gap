@@ -83,8 +83,10 @@ const closedShade = {
 async function loadWeekend() {
   const j = await (await fetch(`/api/history?symbol=${sym}&days=10`)).json();
   if (j.error) return;
-  const stock = j.stock.map(([t, c]) => ({ x: t * 1000, y: c })), token = j.token.map(([t, c]) => ({ x: t * 1000, y: c }));
-  const ranges = []; for (let i = 1; i < stock.length; i++) if (stock[i].x - stock[i - 1].x > 2 * 3600_000) ranges.push([stock[i - 1].x, stock[i].x]);
+  const pts = j.stock.map(([t, c]) => ({ x: t * 1000, y: c })), token = j.token.map(([t, c]) => ({ x: t * 1000, y: c }));
+  // closed-market periods = gaps of > 2 h in the stock series; break the stock line there instead of drawing a straight bridge
+  const ranges = [], stock = [];
+  pts.forEach((p, i) => { if (i && p.x - pts[i - 1].x > 2 * 3600_000) { ranges.push([pts[i - 1].x, p.x]); stock.push({ x: pts[i - 1].x + 1, y: null }); } stock.push(p); });
   const fmt = (v) => etTime(v, { weekday: 'short', hour: 'numeric' }) + ' ET';
   draw('wchart', {
     type: 'line',
