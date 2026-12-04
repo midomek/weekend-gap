@@ -3,85 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weekend Gap</title>
+<title>Weekend Gap — tokenized stocks vs the real market</title>
+<meta name="description" content="Tokenized stocks on Solana trade 24/7. Their stocks don't. Live screen vs executable gaps, an honest backtest and wallet execution, built on Coingecko API.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="wrap head">
-    <div>
-      <h1>Weekend Gap</h1>
-      <p class="sub">Tokenized stocks on Solana trade 24/7. Their stocks don't. This tracks the gap, tests one frozen rule honestly, and shows the cost before you trade.</p>
-    </div>
-    <div class="headright">
-      <span id="market" class="badge">market: …</span>
-      <button id="connect" class="btn">Connect Phantom</button>
-    </div>
+<div class="glow"></div>
+<nav class="nav wrap">
+  <a class="brand" href="#"><span class="dot"></span>Weekend&nbsp;Gap</a>
+  <div class="navlinks"><a href="#weekend">Weekend</a><a href="#board">Live</a><a href="#truth">Screen vs real</a><a href="#backtest">Backtest</a><a href="#log">Log</a></div>
+  <div class="navright"><span id="market" class="chip"><i></i><span>market …</span></span><button id="theme" class="iconbtn" title="Toggle theme">◐</button><button id="connect" class="btn">Connect Phantom</button></div>
+</nav>
+
+<header class="hero wrap">
+  <div class="herotext">
+    <p class="eyebrow">xStocks on Solana · Coingecko onchain data</p>
+    <h1>The stock market closes.<br><em>The token doesn't.</em></h1>
+    <p class="lead">Tokenized stocks trade around the clock while Nasdaq sleeps. Weekend Gap shows how far each token drifts from its stock, what you would <b>really</b> pay to trade it, and whether betting on the Monday snap-back has ever worked — with every cost on the table.</p>
+    <div class="herocta"><a class="btn big" href="#board">See live gaps</a><a class="btn ghost big" href="#backtest">Read the backtest</a></div>
+  </div>
+  <div class="herostat card">
+    <p class="label">Largest executable discount right now</p>
+    <p class="bignum" id="heroGap">—</p>
+    <p class="muted" id="heroWho">loading live quotes…</p>
+    <div class="minirow"><div><p class="label">Tokens tracked</p><p class="num" id="heroN">—</p></div><div><p class="label">Pool liquidity</p><p class="num" id="heroLiq">—</p></div><div><p class="label">Next signal window</p><p class="num" id="heroNext">Mon 9:00 ET</p></div></div>
   </div>
 </header>
 
 <main class="wrap">
-  <section>
-    <div class="sectionhead">
-      <h2>Live gaps</h2>
-      <span class="muted" id="liveinfo">loading…</span>
+  <section id="weekend">
+    <div class="shead"><div><p class="eyebrow">01 · The idea in one chart</p><h2>Last week, token vs stock</h2></div><div id="symchips" class="chips"></div></div>
+    <div class="card chartcard">
+      <div class="cv" style="height:340px"><canvas id="wchart"></canvas></div>
+      <div class="legend"><span><i class="sw tok"></i>token (Coingecko pool, hourly)</span><span><i class="sw stk"></i>stock (incl. pre-market)</span><span><i class="sw closed"></i>stock market closed</span></div>
     </div>
-    <p class="muted small">Gap = token price ÷ stock price − 1. <b>Screen</b> uses the Coingecko onchain price; <b>executable</b> uses a real Jupiter quote for <span id="size">200</span> USDC, so it includes fees, spread and price impact. <b>Typical</b> is the token's median gap over its last 20 sessions (xStocks carry a dividend multiplier, so a steady premium is normal). <b>Adjusted</b> = executable − typical.</p>
-    <div class="tablewrap"><table id="live"><thead><tr>
-      <th>Token</th><th>Stock</th><th class="r">Stock price</th><th class="r">Screen gap</th><th class="r">Executable gap</th><th class="r">Typical</th><th class="r">Adjusted</th><th class="r">Impact</th><th class="r">Pool liquidity</th><th></th>
-    </tr></thead><tbody></tbody></table></div>
+    <p class="note">In the shaded hours only the token trades. The frozen rule looks at one moment: Monday 9:00 ET, when the stock's pre-market price is known but the regular session hasn't opened.</p>
   </section>
 
-  <section class="rule">
-    <h2>The rule (frozen on 4 Dec 2026, not tuned afterwards)</h2>
+  <section id="board">
+    <div class="shead"><div><p class="eyebrow">02 · Live</p><h2>Every xStock with a real pool</h2></div><p class="muted small" id="liveinfo">loading…</p></div>
+    <div class="explain">
+      <div><b class="k scr">Screen gap</b> Coingecko onchain price ÷ stock − 1</div>
+      <div><b class="k exe">Executable gap</b> real Jupiter quote for <span id="size">200</span> USDC ÷ stock − 1</div>
+      <div><b class="k typ">Typical</b> the token's usual premium (dividend multiplier)</div>
+      <div><b class="k adj">Adjusted</b> executable − typical: the number that matters</div>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section id="truth">
+    <div class="shead"><div><p class="eyebrow">03 · The finding that shaped this tool</p><h2>The screen price can lie</h2></div></div>
+    <div class="truth">
+      <div class="card tstat"><p class="bignum neg">−0.28%</p><p>median gap between an aggregated token chart and the main Solana pool. The chart looked cheaper than anything you could buy.</p></div>
+      <div class="card tstat"><p class="bignum">11</p><p>"weekend discounts" visible only on that chart. They returned <b class="pos">+0.98%</b> there — and <b class="neg">−0.09%</b> on the pool you could actually trade.</p></div>
+      <div class="card tchart"><p class="label">Right now: screen minus executable gap, per token</p><div class="cv" style="height:230px"><canvas id="tbar"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="backtest">
+    <div class="shead"><div><p class="eyebrow">04 · Honest backtest</p><h2>Does the Monday snap-back pay?</h2></div><p class="muted small" id="btinfo">loading…</p></div>
+    <div class="rulebox card">
+      <div class="seg" id="ruleSeg"><button data-r="A" class="on">Rule A · raw gap ≤ −1.0%</button><button data-r="B">Rule B · adjusted gap ≤ −1.5%</button></div>
+      <p class="muted small" id="ruleText"></p>
+      <div class="seg small" id="costSeg"><span class="muted small">round-trip cost</span><button data-c="0.003">0.3%</button><button data-c="0.006" class="on">0.6%</button><button data-c="0.01">1.0%</button></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="periods" id="periods"></div>
+      <p class="verdictline" id="verdict"></p>
+    </div>
     <div class="grid2">
-      <div class="card"><h3>Rule A</h3><p>On the first US session after a break of 2+ days (weekend or holiday), at 9:00 ET (end of the last full pre-market hour): buy the token if it trades <b>≥ 1.0% below</b> the stock's pre-market price. Sell 3 hours later.</p></div>
-      <div class="card"><h3>Rule B</h3><p>Same, but on the <b>dividend-adjusted</b> gap: buy if the gap is ≥ 1.5% below the token's own typical premium.</p></div>
+      <div class="card"><p class="label">Rule B, 10% of capital per trade, cost 0.6%</p><div class="cv" style="height:220px"><canvas id="equity"></canvas></div></div>
+      <div class="card"><p class="label">How Rule B trades are distributed (net 0.6%)</p><div class="cv" style="height:220px"><canvas id="hist"></canvas></div></div>
     </div>
-    <p class="muted small">Why it could work: over the weekend nobody can arbitrage the token against its stock, so the token drifts on thin liquidity. Once the stock's pre-market price is known, market makers pull the token back. Why it could fail: weekend news is real information, liquidity is thin, and several tokens often signal on the same morning (one bet, not many).</p>
+    <h3 class="sub">What doesn't work</h3>
+    <div id="neg" class="negs"></div>
+    <p class="note">The rule was frozen on 4 Dec 2026 from an earlier study on a different data source and was not tuned on these numbers. The live log below is the only true out-of-sample test.</p>
   </section>
 
-  <section>
-    <div class="sectionhead"><h2>Backtest</h2><span class="muted" id="btinfo">loading…</span></div>
-    <p class="muted small">Every number is net of a round-trip cost; three cost levels show how much the result depends on that assumption. The sample is split in time: the early 60% and two later halves. A rule only counts if it stays positive in the later halves. Controls show what happens without the edge.</p>
-    <div id="bt"></div>
-    <div class="grid2">
-      <div class="card"><h3>Rule B, one trade at a time (10% of capital per trade, cost 0.6%)</h3><canvas id="equity" height="180"></canvas></div>
-      <div class="card"><h3>Distribution of Rule B trades (net 0.6%)</h3><canvas id="hist" height="180"></canvas></div>
+  <section id="log">
+    <div class="shead"><div><p class="eyebrow">05 · Paper trading, live</p><h2>Decision log</h2></div><p class="muted small">One line per token every session at 9:00 ET · <code>npm run runner</code></p></div>
+    <div id="decisions" class="timeline"></div>
+  </section>
+
+  <section id="risk">
+    <div class="shead"><div><p class="eyebrow">06 · Before you trade</p><h2>Risks, plainly</h2></div></div>
+    <div class="risks">
+      <div class="card"><h4>Small, uncertain edge</h4><p>A handful of signals in eight months. The confidence interval is wider than the effect.</p></div>
+      <div class="card"><h4>One bet, not many</h4><p>Several tokens often fire on the same Monday. They move together; size them as one position.</p></div>
+      <div class="card"><h4>Thin weekend liquidity</h4><p>Trust the executable gap and the price impact, never the screen price.</p></div>
+      <div class="card"><h4>Not advice</h4><p>A research tool. Reference stock prices come from Yahoo Finance; swaps from Jupiter.</p></div>
     </div>
-  </section>
-
-  <section>
-    <h2>What doesn't work</h2>
-    <div id="neg" class="grid3"></div>
-  </section>
-
-  <section>
-    <div class="sectionhead"><h2>Decision log</h2><span class="muted small">Written every session at 9:00 ET by <code>npm run runner</code>, one line per token, with the rule that fired or why it didn't.</span></div>
-    <div class="tablewrap"><table id="decisions"><thead><tr><th>Day</th><th>Token</th><th>Decision</th><th class="r">Gap</th><th class="r">Adjusted</th><th>Reason</th><th class="r">Result</th></tr></thead><tbody></tbody></table></div>
-  </section>
-
-  <section class="risks">
-    <h2>Risks you should see before trading</h2>
-    <ul>
-      <li><b>Small, uncertain edge.</b> Historically about +1% per trade after costs with ~2% spread of outcomes; the confidence interval is wide. The live log is the real test.</li>
-      <li><b>Correlated signals.</b> Several tokens often fire on the same Monday. Treat them as one position.</li>
-      <li><b>Thin weekend liquidity.</b> Check the executable gap and price impact, not the screen price.</li>
-      <li><b>Data assumptions.</b> Backtest prices are hourly pool closes; real fills differ. Stock prices come from Yahoo Finance (not Coingecko).</li>
-      <li><b>Not financial advice.</b> This is a research tool. Nothing here is a recommendation.</li>
-    </ul>
   </section>
 </main>
 
 <div id="modal" class="modal" hidden>
-  <div class="modalbox">
-    <h3 id="mtitle">Buy</h3>
+  <div class="modalbox card">
+    <div class="mhead"><h3 id="mtitle">Buy</h3><button id="mx" class="iconbtn" title="Close">✕</button></div>
     <div id="mbody"></div>
     <div class="mactions"><button id="mcancel" class="btn ghost">Cancel</button><button id="mconfirm" class="btn">Sign in Phantom</button></div>
   </div>
 </div>
 
-<footer class="wrap muted small">Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Coingecko API</a> (categories, onchain pools, OHLCV, token prices) · reference stock prices: Yahoo Finance · swaps: Jupiter. <span id="keymode"></span></footer>
+<footer class="wrap foot"><span>Built for the Coingecko <b>Long Tail</b> hackathon on Solana.</span><span>Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Coingecko API</a> · stocks: Yahoo Finance · swaps: Jupiter · <a href="https://github.com/midomek/weekend-gap" target="_blank" rel="noopener">source</a> <span id="keymode"></span></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>

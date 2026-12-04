@@ -8,6 +8,8 @@ import path from 'node:path';
 import { getUniverse } from './src/universe.js';
 import { liveGaps, marketState, SIZE_USDC } from './src/live.js';
 import { keyMode } from './src/cg.js';
+import { poolHourly } from './src/history.js';
+import { stockHourly } from './src/reference.js';
 
 const PORT = Number(process.env.PORT || 8787);
 const PUB = path.resolve('public');
@@ -43,6 +45,17 @@ http.createServer(async (req, res) => {
       return json(res, 200, rows.slice(-500));
     }
     if (url.pathname === '/api/info') return json(res, 200, { coingecko: keyMode() });
+    if (url.pathname === '/api/history') {
+      // last N days of hourly token (Coingecko pool OHLCV) and stock (incl. pre-market) closes for one symbol
+      const sym = (url.searchParams.get('symbol') || '').toUpperCase();
+      const days = Math.min(30, Number(url.searchParams.get('days') || 10));
+      const t = (await getUniverse({})).find((x) => x.symbol === sym);
+      if (!t) return json(res, 404, { error: 'unknown symbol' });
+      const since = Math.floor(Date.now() / 1000) - days * 86400;
+      const [px, st] = await Promise.all([poolHourly(t.pool, { days: days + 1 }), stockHourly(t.ticker)]);
+      const toArr = (m) => [...m.entries()].filter(([k]) => k >= since).sort((a, b) => a[0] - b[0]);
+      return json(res, 200, { symbol: t.symbol, ticker: t.ticker, token: toArr(px), stock: toArr(st?.closes || new Map()), sessions: (st?.sessions || []).filter((s) => s.open >= since - 86400).map((s) => ({ day: s.day, open: s.open, preEnd: s.preEnd, gapDays: s.gapDays })) });
+    }
     const file = path.join(PUB, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
     if (!file.startsWith(PUB) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
