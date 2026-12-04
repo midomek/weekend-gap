@@ -1,0 +1,16 @@
+{
+  "name": "weekend-gap",
+  "version": "0.1.0",
+  "description": "Tokenized-stock weekend gap tracker on Solana: live premium/discount of xStocks vs their reference stocks, an honest walk-forward backtest of the post-weekend reversion, a decision log and wallet execution via Jupiter. Built on Coingecko API.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "universe": "node src/cli.js universe",
+    "backtest": "node src/cli.js backtest",
+    "live": "node src/cli.js live",
+    "runner": "node src/runner.js"
+  },
+  "license": "MIT"
+}
