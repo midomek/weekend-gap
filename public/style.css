@@ -181,3 +181,4 @@ code { font: 12.5px var(--mono); background: var(--panel2); border: 1px solid va
   .explain { grid-template-columns: 1fr; }
 }
 .cv { position: relative; width: 100%; }
+.disc { color: var(--pos); } .prem { color: var(--warn); }

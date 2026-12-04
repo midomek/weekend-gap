@@ -2,7 +2,9 @@
 const $ = (s, el = document) => el.querySelector(s);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const pct = (x, d = 2) => (x == null || Number.isNaN(x) ? '–' : `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(d)}%`);
-const cls = (x) => (x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : '');
+const cls = (x) => (x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : '');            // returns: profit / loss
+const gcls = (x) => (x == null || Math.abs(x) < 0.0025 ? '' : x < 0 ? 'disc' : 'prem'); // gaps: discount / premium, ~0 neutral
+const etTime = (ms, o) => new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', ...o });
 const usd = (x) => (x == null ? '–' : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `$${Math.round(x / 1e3)}k` : `$${x.toFixed(2)}`);
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 let wallet = null, live = null, bt = null, rule = 'A', cost = '0.006', sym = null;
@@ -25,7 +27,13 @@ async function loadLive() {
     $('#liveinfo').textContent = `${j.rows.length} tokens · updated ${new Date(j.generatedAt).toLocaleTimeString()} · every 60 s`;
     const withExec = j.rows.filter((r) => r.execGap != null);
     const best = withExec.slice().sort((a, b) => (a.adjGap ?? a.execGap) - (b.adjGap ?? b.execGap))[0];
-    if (best) { $('#heroGap').textContent = pct(best.adjGap ?? best.execGap); $('#heroGap').className = 'bignum ' + cls(best.adjGap ?? best.execGap); $('#heroWho').innerHTML = `<b>${best.symbol}</b> vs ${best.ticker}, adjusted for its usual premium · executable gap ${pct(best.execGap)}`; }
+    if (best) {
+      const g = best.adjGap ?? best.execGap;
+      $('#heroGap').textContent = pct(g); $('#heroGap').className = 'bignum ' + gcls(g);
+      $('#heroWho').innerHTML = g < 0
+        ? `<b>${best.symbol}</b> vs ${best.ticker}, below its usual premium · executable gap ${pct(best.execGap)}`
+        : `No token trades below its usual premium right now. Closest: <b>${best.symbol}</b> (executable gap ${pct(best.execGap)}).`;
+    }
     $('#heroN').textContent = j.rows.length; $('#heroLiq').textContent = usd(j.rows.reduce((a, r) => a + (r.liquidityUsd || 0), 0));
     renderCards(j); renderTruth(j);
     if (!sym) { sym = j.rows[0]?.symbol; renderChips(j.rows); loadWeekend(); }
@@ -38,7 +46,7 @@ function renderCards(j) {
   $('#cards').innerHTML = j.rows.map((x) => `
     <article class="card tcard ${fires(x) ? 'sig' : ''}">
       <div class="thead"><div><div class="tsym">${x.symbol}</div><div class="ttick">${x.ticker} · ${x.dex || ''}</div></div><div class="tprice">$${x.stock?.toFixed(2) ?? '–'}</div></div>
-      <div><div class="tadj ${cls(x.adjGap)}">${pct(x.adjGap)}</div><div class="tadjl">adjusted gap</div></div>
+      <div><div class="tadj ${gcls(x.adjGap)}">${pct(x.adjGap)}</div><div class="tadjl">adjusted gap · ${x.adjGap == null ? 'no data' : Math.abs(x.adjGap) < 0.0025 ? 'in line with its usual premium' : x.adjGap < 0 ? 'cheaper than usual' : 'dearer than usual'}</div></div>
       <div class="ruler" title="screen ${pct(x.screenGap)} · executable ${pct(x.execGap)} · typical ${pct(x.typicalGap)}">
         <div class="axis"></div><div class="zero"></div>
         ${x.screenGap != null ? `<div class="m scr" style="left:${rulerPos(x.screenGap)}%"></div>` : ''}
@@ -77,7 +85,7 @@ async function loadWeekend() {
   if (j.error) return;
   const stock = j.stock.map(([t, c]) => ({ x: t * 1000, y: c })), token = j.token.map(([t, c]) => ({ x: t * 1000, y: c }));
   const ranges = []; for (let i = 1; i < stock.length; i++) if (stock[i].x - stock[i - 1].x > 2 * 3600_000) ranges.push([stock[i - 1].x, stock[i].x]);
-  const fmt = (v) => new Date(v).toLocaleString(undefined, { weekday: 'short', hour: '2-digit' });
+  const fmt = (v) => etTime(v, { weekday: 'short', hour: 'numeric' }) + ' ET';
   draw('wchart', {
     type: 'line',
     data: { datasets: [
@@ -85,7 +93,7 @@ async function loadWeekend() {
       { label: `${j.ticker} (stock)`, data: stock, borderColor: css('--stk'), borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: false } ] },
     options: { ...baseOpts({ x: { type: 'linear', ticks: { callback: fmt, maxTicksLimit: 8 } }, y: { ticks: { callback: (v) => `$${v}` } } }),
       interaction: { mode: 'nearest', axis: 'x', intersect: false }, plugins: { legend: { display: false },
-        tooltip: { callbacks: { title: (it) => new Date(it[0].parsed.x).toLocaleString() } } } },
+        tooltip: { callbacks: { title: (it) => etTime(it[0].parsed.x, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET' } } } },
     plugins: [{ ...closedShade, beforeDatasetsDraw: (c) => closedShade.beforeDatasetsDraw(c, null, { ranges, color: document.documentElement.dataset.theme === 'light' ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.05)' }) }],
   });
 }
@@ -170,9 +178,9 @@ async function buy(mint) {
     <span>You receive (quote)</span><b>${amt.toFixed(4)} ${x.symbol}</b>
     <span>Effective price</span><b>$${price.toFixed(2)}</b>
     <span>${x.ticker} reference</span><b>$${x.stock?.toFixed(2)}</b>
-    <span>Executable gap</span><b class="${cls(gap)}">${pct(gap)}</b>
+    <span>Executable gap</span><b class="${gcls(gap)}">${pct(gap)}</b>
     <span>Usual premium</span><b>${pct(x.typicalGap)}</b>
-    <span>Adjusted gap</span><b class="${cls(gap != null && x.typicalGap != null ? gap - x.typicalGap : null)}">${pct(gap != null && x.typicalGap != null ? gap - x.typicalGap : null)}</b>
+    <span>Adjusted gap</span><b class="${gcls(gap != null && x.typicalGap != null ? gap - x.typicalGap : null)}">${pct(gap != null && x.typicalGap != null ? gap - x.typicalGap : null)}</b>
     <span>Price impact</span><b>${(Number(q.priceImpactPct) * 100).toFixed(3)}%</b>
     <span>Max slippage</span><b>1.00%</b></div>
     <p class="muted small">There is no automatic exit. The tested rule sells about 3 hours later; expect 0.3–1% round-trip cost. Research tool, not advice.</p>`, async () => {
