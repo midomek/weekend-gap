@@ -61,4 +61,9 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   } catch (e) { json(res, 500, { error: e.message }); }
-}).listen(PORT, () => console.log(`Weekend Gap on http://localhost:${PORT} (Coingecko: ${keyMode()})`));
+}).listen(PORT, () => {
+  console.log(`Weekend Gap on http://localhost:${PORT} (Coingecko: ${keyMode()})`);
+  // warm the live cache so the first visitor doesn't wait for 20 quotes, then keep it fresh
+  const warm = () => live().then(() => console.log(`live data ready (${new Date().toLocaleTimeString()})`)).catch((e) => console.log('live warm-up failed:', e.message));
+  warm(); setInterval(warm, 55_000);
+});
