@@ -6,3 +6,6 @@ coingecko.txt
 .cache/
 node_modules/
 data/*.jsonl
+
+# local notes
+SUBMISSION.txt
