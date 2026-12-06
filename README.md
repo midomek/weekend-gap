@@ -4,6 +4,15 @@
 
 Track: *Long Tail — Trading & Financial Markets with Coingecko Data*.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Live gaps](docs/1-live-gaps.jpg) | ![Token vs stock](docs/2-token-vs-stock.jpg) |
+| **1.** Live gap per token: screen vs executable vs usual premium, with a one-click Jupiter buy | **2.** A week of token vs stock; shaded hours = stock market closed (data: Coingecko onchain pools) |
+| ![Screen price can lie](docs/3-screen-price-can-lie.jpg) | ![Backtest](docs/4-backtest.jpg) |
+| **3.** The finding that shaped the tool: aggregated chart prices vs the pool you can actually trade | **4.** Honest backtest: fixed rule, costs, time split, controls, and what doesn't work |
+
 ## What it does
 
 | | |
