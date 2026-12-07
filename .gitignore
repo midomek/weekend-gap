@@ -9,3 +9,4 @@ data/*.jsonl
 
 # local notes
 SUBMISSION.txt
+!data/decisions.jsonl

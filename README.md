@@ -87,6 +87,9 @@ Responses are cached on disk (`.cache/`) so a backtest can be re-run exactly and
 
   Rule A is positive overall and in every period, but the gain shrinks over time (+1.41% → +0.41% → +0.03%) as the pools got deeper. At a 1.0% cost the later halves turn negative. Seventeen trades in seventeen months cannot confirm an edge. The live decision log is the real test.
   With only public-API history (15 Apr – 4 Dec 2026) the same rule had 12 trades at +0.47% mean and −0.04% median. The longer history mainly adds the early, wider-gap months.
+- **Live decision log (out of sample).** `data/decisions.jsonl` holds every 9:00 ET decision with real quotes.
+  - **Mon 7 Dec 2026, after a 3-day break:** 20 tokens checked, **0 BUY**. Every xStock traded at or above its stock's pre-market price (executable gaps from −0.02% to +2.7%, plus STRCx), so the rule correctly stayed out.
+  - The scheduled run used public CoinGecko limits and could not finish before the 9:30 open. The same frozen rule was therefore run once at 9:15 ET with the API key (`scripts/late-run.mjs`); those lines are labelled `late: true`. From now on the runner uses the key.
 - **Controls are negative, as expected without an edge.**
 
   | Control (cost 0.6%) | Trades | Mean |
