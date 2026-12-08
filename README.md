@@ -2,6 +2,8 @@
 
 **Tokenized stocks on Solana trade 24/7. Their stocks don't. Weekend Gap tracks the gap, tests one frozen trading rule honestly, and shows what a trade really costs before you sign it.**
 
+**Demo video:** https://youtu.be/eykoyQ7DbpY
+
 Track: *Long Tail — Trading & Financial Markets with Coingecko Data*.
 
 ## Screenshots
